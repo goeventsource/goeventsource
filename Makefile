@@ -57,7 +57,7 @@ download-gowrap:
 
 download-mockgen:
 	@printf "Downloading mockgen...\n"
-	@go install go.uber.org/mock/mockgen
+	@go install go.uber.org/mock/mockgen@v0.6.0
 	@printf "Downloaded mockgen.\n"
 
 check-generate:
