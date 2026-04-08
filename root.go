@@ -131,29 +131,32 @@ func NewBase[K ID](id K, name Name, ver Version) *BaseRoot[K] {
 	return &BaseRoot[K]{id: id, name: name, ver: ver}
 }
 
-// nolint: unused
-// ID returns the ID of a BaseRoot.
+// rootID returns the ID of a BaseRoot.
+//
+//nolint:unused // Root implementation; invoked through interface embedding
 func (b *BaseRoot[K]) rootID() K {
 	return b.id
 }
 
-// nolint: unused
-// name returns the current BaseRoot's Name.
+// rootName returns the current BaseRoot's Name.
+//
+//nolint:unused // Root implementation; invoked through interface embedding
 func (b *BaseRoot[K]) rootName() Name {
 	return b.name
 }
 
-// nolint: unused
-// version returns the current version of a BaseRoot.
+// rootVersion returns the current version of a BaseRoot.
+//
+//nolint:unused // Root implementation; invoked through interface embedding
 func (b *BaseRoot[K]) rootVersion() Version {
 	return b.ver
 }
 
-// nolint: unused
-// Record records the given DomainEvent to a BaseRoot.
-// It applies the domain events and updates the root's rootVersion and event history.
+// record applies domain events and updates version and in-memory event history.
 // Version advances immediately; if Repository.Write later fails to append, pending events remain
 // (see [PeekEvents]) but RootVersion may be ahead of the store—reload from the store when needed.
+//
+//nolint:unused // Recorder implementation; invoked via [Record] through Root embedding
 func (b *BaseRoot[K]) record(apl Applier[K], evs ...DomainEvent) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -202,8 +205,9 @@ func (b *BaseRoot[K]) flushEvents() {
 	b.events = nil
 }
 
-// nolint: unused
-// push pushes the Events to a given Applier
+// push applies a persisted event to the aggregate after a successful store append.
+//
+//nolint:unused // EventPusher implementation; invoked through Root embedding
 func (b *BaseRoot[K]) push(apl Applier[K], ev Event) {
 	b.mu.Lock()
 	defer b.mu.Unlock()

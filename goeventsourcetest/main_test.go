@@ -51,14 +51,14 @@ func (t *TestMatcher) Match(errorMsgs []string) {
 
 func (t *TestMatcher) match(errorMsgs []string, failed bool) {
 	if !reflect.DeepEqual(errorMsgs, t.errorMsgs) {
-		t.TB.Error("error messages were not matched")
-		t.TB.Errorf("got: %s", t.errorMsgs)
-		t.TB.Fatalf("want: %s", errorMsgs)
+		t.Error("error messages were not matched")
+		t.Errorf("got: %s", t.errorMsgs)
+		t.Fatalf("want: %s", errorMsgs)
 	}
 
 	if failed != t.failed {
-		t.TB.Error("failed was not matched")
-		t.TB.Errorf("got: %t", t.failed)
-		t.TB.Fatalf("want: %t", failed)
+		t.Error("failed was not matched")
+		t.Errorf("got: %t", t.failed)
+		t.Fatalf("want: %t", failed)
 	}
 }

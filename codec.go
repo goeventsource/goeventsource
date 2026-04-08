@@ -63,7 +63,7 @@ func (j *JSONRootEncodeDecoder[K, V]) Encode(root V) ([]byte, error) {
 
 	var w bytes.Buffer
 	if err := json.NewEncoder(&w).Encode(snapshot); err != nil {
-		return nil, fmt.Errorf("%w: could not encode as JSON: %v", ErrRootEncoder, err)
+		return nil, fmt.Errorf("%w: could not encode as JSON: %w", ErrRootEncoder, err)
 	}
 
 	return w.Bytes(), nil
@@ -79,12 +79,12 @@ func (j *JSONRootEncodeDecoder[K, V]) Decode(b []byte, root *V) error {
 	}{}
 
 	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&snapshot); err != nil {
-		return fmt.Errorf("%w: could not decode snapshot as JSON: %v", ErrRootDecoder, err)
+		return fmt.Errorf("%w: could not decode snapshot as JSON: %w", ErrRootDecoder, err)
 	}
 
 	*root = j.FactoryFunc(snapshot.ID, snapshot.Version)
 	if err := json.Unmarshal(snapshot.State, root); err != nil {
-		return fmt.Errorf("%w: could not decode root as JSON: %v", ErrRootDecoder, err)
+		return fmt.Errorf("%w: could not decode root as JSON: %w", ErrRootDecoder, err)
 	}
 
 	return nil
@@ -150,7 +150,7 @@ func NewJSONDomainEventEncodeDecoder[E DomainEvent]() *JSONDomainEventEncodeDeco
 func (j *JSONDomainEventEncodeDecoder[E]) Encode(e Event) ([]byte, error) {
 	var w bytes.Buffer
 	if err := json.NewEncoder(&w).Encode(e.DomainEvent); err != nil {
-		return nil, fmt.Errorf("%w: could not encode as JSON: %v", ErrDomainEventEncoder, err)
+		return nil, fmt.Errorf("%w: could not encode as JSON: %w", ErrDomainEventEncoder, err)
 	}
 
 	return w.Bytes(), nil
@@ -160,7 +160,7 @@ func (j *JSONDomainEventEncodeDecoder[E]) Encode(e Event) ([]byte, error) {
 func (j *JSONDomainEventEncodeDecoder[E]) Decode(b []byte, ev *Event) error {
 	var domainEv E
 	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&domainEv); err != nil {
-		return fmt.Errorf("%w: could not decode as JSON: %v", ErrDomainEventDecoder, err)
+		return fmt.Errorf("%w: could not decode as JSON: %w", ErrDomainEventDecoder, err)
 	}
 
 	ev.DomainEvent = domainEv

@@ -11,6 +11,12 @@ import (
 	"github.com/goeventsource/goeventsource/goeventsourcetest"
 )
 
+const (
+	wantThreeStreamedEvents = 3
+	streamFromVersionTwo    = 2
+	wantTwoStreamedEvents   = 2
+)
+
 // TestStore is a helper function for testing the behavior of an event store.
 // It verifies various scenarios related to appending and streaming events.
 //
@@ -79,7 +85,7 @@ func TestStore(t *testing.T, s goeventsource.Store[uuid.UUID]) {
 			t.Fatalf("events were not streamed: %s", err)
 		}
 
-		if len(evs) != 3 {
+		if len(evs) != wantThreeStreamedEvents {
 			t.Fatalf("stremed events length was not matched: %d", len(evs))
 		}
 
@@ -143,12 +149,12 @@ func TestStore(t *testing.T, s goeventsource.Store[uuid.UUID]) {
 			t.Fatalf("event was not appended: %s", err)
 		}
 
-		evs, err := s.Stream(ctx, streamID, goeventsource.StoreStreamFilter{From: 2})
+		evs, err := s.Stream(ctx, streamID, goeventsource.StoreStreamFilter{From: streamFromVersionTwo})
 		if err != nil {
 			t.Fatalf("events were not streamed: %s", err)
 		}
 
-		if len(evs) != 2 {
+		if len(evs) != wantTwoStreamedEvents {
 			t.Fatalf("stremed events length was not matched: %d", len(evs))
 		}
 

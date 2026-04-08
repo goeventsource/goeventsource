@@ -14,11 +14,22 @@ import (
 	"github.com/goeventsource/goeventsource/goeventsourcetest"
 )
 
+const (
+	testUserName        = "Luke"
+	testUserEmail       = "hi@luke.com"
+	concurrentEmailRPCs = 1000
+	// register + confirm + one email-change event per concurrent goroutine
+	expectedEventCountAfterConcurrent = 1002
+	firstEmailChangeVersionOffset     = 3
+)
+
 // TestRepository is a helper function for testing the behavior of a goeventsource.Repository.
 // It verifies various scenarios related to read/write aggregates.
 //
 // The function expects a goeventsource.Repository implementation to be passed as a parameter for testing.
 // It uses the provided repo to perform the necessary operations and validate the results.
+//
+//nolint:gocyclo // single helper aggregates many repository integration subtests
 func TestRepository(
 	t *testing.T,
 	r goeventsource.Repository[uuid.UUID, *User],
@@ -28,8 +39,8 @@ func TestRepository(
 		t.Parallel()
 
 		ctx := context.Background()
-		name := "Luke"
-		email := "hi@luke.com"
+		name := testUserName
+		email := testUserEmail
 
 		u := Register(name, email)
 		if err := r.Write(ctx, u); err != nil {
@@ -81,8 +92,8 @@ func TestRepository(
 		t.Parallel()
 
 		ctx := context.Background()
-		name := "Luke"
-		email := "hi@luke.com"
+		name := testUserName
+		email := testUserEmail
 
 		u := Register(name, email)
 		if err := r.Write(ctx, u); err != nil {
@@ -106,10 +117,10 @@ func TestRepository(
 			t.Fatalf("confiramtion was not succeed")
 		}
 
-		errCh := make(chan error, 1_000)
+		errCh := make(chan error, concurrentEmailRPCs)
 		wg := sync.WaitGroup{}
-		wg.Add(1_000)
-		for i := range [1_000]int{} {
+		wg.Add(concurrentEmailRPCs)
+		for i := range [concurrentEmailRPCs]int{} {
 			go func(i int) {
 				defer wg.Done()
 				if err := u.ChangeEmail(fmt.Sprintf("email_%d@luke.com", i)); err != nil {
@@ -132,7 +143,7 @@ func TestRepository(
 			t.Fatalf("events were not streamed: %s", err)
 		}
 
-		if len(evs) != 1_002 {
+		if len(evs) != expectedEventCountAfterConcurrent {
 			t.Fatalf("ops!")
 		}
 
@@ -162,7 +173,7 @@ func TestRepository(
 				t,
 				ev,
 				NewUserEmailWasChangedV1Event(func(e goeventsource.Event) goeventsource.Event {
-					e.Version = goeventsource.Version(i + 3)
+					e.Version = goeventsource.Version(i + firstEmailChangeVersionOffset)
 					e.DomainEvent = UserEmailWasChangedV1{
 						Email: ev.DomainEvent.(UserEmailWasChangedV1).Email,
 					}
@@ -219,7 +230,7 @@ func TestRepository(
 	})
 }
 
-// TestRepositoryWithProjector is a helper function for testing the behavior of a goeventsource.Repository tha holds a goeventsource.Projector.
+// TestRepositoryWithProjector tests a Repository that uses a Projector for read models.
 // It verifies various scenarios related to read/write aggregates.
 //
 // The function expects a goeventsource.Repository implementation to be passed as a parameter for testing.
@@ -233,8 +244,8 @@ func TestRepositoryWithProjector(
 	t.Parallel()
 
 	ctx := context.Background()
-	name := "Luke"
-	email := "hi@luke.com"
+	name := testUserName
+	email := testUserEmail
 
 	u := Register(name, email)
 	if err := r.Write(ctx, u); err != nil {

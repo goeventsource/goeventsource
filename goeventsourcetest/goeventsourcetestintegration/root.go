@@ -57,7 +57,6 @@ func (u *User) ChangeEmail(email string) error {
 // It implements the Apply function of the goeventsource.Root interface.
 func (u *User) Apply(e goeventsource.DomainEvent) {
 	switch t := e.(type) {
-
 	case UserWasRegisteredV1:
 		u.Name = t.Name
 		u.Email = t.Email
@@ -67,6 +66,5 @@ func (u *User) Apply(e goeventsource.DomainEvent) {
 
 	case UserEmailWasChangedV1:
 		u.Email = t.Email
-
 	}
 }
