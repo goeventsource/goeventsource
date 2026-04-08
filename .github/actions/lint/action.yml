@@ -1,0 +1,25 @@
+---
+name: Lint
+description: Ensure go code is linted
+
+inputs:
+  GO_VERSION:
+    description: "go version to use for running tests"
+    required: true
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.GO_VERSION }}
+
+    - name: Run linting
+      uses: golangci/golangci-lint-action@v7
+      with:
+        version: v2.11.4

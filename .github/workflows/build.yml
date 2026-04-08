@@ -1,0 +1,62 @@
+---
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  conventional-commit:
+    name: Check for conventional commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: goeventsource/workflow/.github/actions/conventional-commit@main
+
+  lint:
+    strategy:
+      matrix:
+        go-version: ['1.26']
+    name: Lint code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Lint code
+        uses: ./.github/actions/lint
+        with:
+          GO_VERSION: ${{ matrix.go-version }}
+
+  test:
+    strategy:
+      matrix:
+        go-version: ['1.26']
+
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        uses: ./.github/actions/tests
+        with:
+          GO_VERSION: ${{ matrix.go-version }}
+
+  generate:
+    strategy:
+      matrix:
+        go-version: ['1.26']
+
+    name: Generate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check code generation
+        uses: ./.github/actions/generate
+        with:
+          GO_VERSION: ${{ matrix.go-version }}
