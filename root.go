@@ -42,8 +42,8 @@ func RootName[K ID](r Root[K]) Name {
 	return r.rootName()
 }
 
-// cloneMetadata returns a shallow copy of md suitable for handing off pending events to a Store.
-func cloneMetadata(md Metadata) Metadata {
+// CloneMetadata returns a shallow copy of md suitable for handing off pending events to a Store.
+func CloneMetadata(md Metadata) Metadata {
 	if md == nil {
 		return nil
 	}
@@ -180,7 +180,7 @@ func (b *BaseRoot[K]) record(apl Applier[K], evs ...DomainEvent) {
 	}
 }
 
-// Apply returns an error, override this method with your custom logic
+// Apply is a no-op default; embed BaseRoot and override this method to apply domain events to your aggregate state.
 func (b *BaseRoot[K]) Apply(DomainEvent) {}
 
 // peekEvents returns a copy of queued events for append; the queue is unchanged.
@@ -193,7 +193,7 @@ func (b *BaseRoot[K]) peekEvents() Events {
 	out := make(Events, len(b.events))
 	copy(out, b.events)
 	for i := range out {
-		out[i].Metadata = cloneMetadata(out[i].Metadata)
+		out[i].Metadata = CloneMetadata(out[i].Metadata)
 	}
 	return out
 }

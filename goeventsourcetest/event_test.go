@@ -1,6 +1,7 @@
 package goeventsourcetest_test
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -16,7 +17,9 @@ func TestWithIDOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.ID = iD
+	if !reflect.DeepEqual(ev.ID, iD) {
+		t.Fatalf("expected %v, got %v", iD, ev.ID)
+	}
 }
 
 func TestWithDomainEventOpt(t *testing.T) {
@@ -25,7 +28,9 @@ func TestWithDomainEventOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.DomainEvent = domainEvent
+	if !reflect.DeepEqual(ev.DomainEvent, domainEvent) {
+		t.Fatalf("expected %v, got %v", domainEvent, ev.DomainEvent)
+	}
 }
 
 func TestWithDomainEventNameOpt(t *testing.T) {
@@ -34,7 +39,9 @@ func TestWithDomainEventNameOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.DomainEventName = domainEventName
+	if ev.DomainEventName != domainEventName {
+		t.Fatalf("expected %v, got %v", domainEventName, ev.DomainEventName)
+	}
 }
 
 func TestWithVersionOpt(t *testing.T) {
@@ -43,7 +50,9 @@ func TestWithVersionOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.Version = version
+	if ev.Version != version {
+		t.Fatalf("expected %v, got %v", version, ev.Version)
+	}
 }
 
 func TestWithStreamIDOpt(t *testing.T) {
@@ -52,7 +61,9 @@ func TestWithStreamIDOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.StreamID = streamID
+	if !reflect.DeepEqual(ev.StreamID, streamID) {
+		t.Fatalf("expected %v, got %v", streamID, ev.StreamID)
+	}
 }
 
 func TestWithStreamNameOpt(t *testing.T) {
@@ -61,7 +72,9 @@ func TestWithStreamNameOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.StreamName = streamName
+	if ev.StreamName != streamName {
+		t.Fatalf("expected %v, got %v", streamName, ev.StreamName)
+	}
 }
 
 func TestWithOccurredAtOpt(t *testing.T) {
@@ -70,7 +83,9 @@ func TestWithOccurredAtOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.OccurredAt = occurredAt
+	if ev.OccurredAt != occurredAt {
+		t.Fatalf("expected %v, got %v", occurredAt, ev.OccurredAt)
+	}
 }
 
 func TestWithMetadataOpt(t *testing.T) {
@@ -79,7 +94,9 @@ func TestWithMetadataOpt(t *testing.T) {
 
 	ev := goeventsource.Event{}
 	ev = opt(ev)
-	ev.Metadata = metadata
+	if !reflect.DeepEqual(ev.Metadata, metadata) {
+		t.Fatalf("expected %v, got %v", metadata, ev.Metadata)
+	}
 }
 
 func TestEventMatcher(t *testing.T) {

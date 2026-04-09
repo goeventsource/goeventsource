@@ -39,7 +39,10 @@ func SnapshotterWriteStrategyNever[K ID, V Root[K]]() SnapshotterWriteStrategy[K
 // SnapshotterWriteStrategyByVersionStep returns a SnapshotterWriteStrategy that snapshots the aggregate
 // after every rootVersion divisible by the given step.
 func SnapshotterWriteStrategyByVersionStep[K ID, V Root[K]](every Version) SnapshotterWriteStrategy[K, V] {
+	if every == 0 {
+		panic("goeventsource: SnapshotterWriteStrategyByVersionStep called with every == 0")
+	}
 	return func(root V) bool {
-		return RootVersion(root)%every == 0
+		return RootVersion(root) > 0 && RootVersion(root)%every == 0
 	}
 }

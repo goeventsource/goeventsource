@@ -3,6 +3,7 @@ package goeventsourcetestintegration
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
@@ -15,6 +16,7 @@ const (
 	wantThreeStreamedEvents = 3
 	streamFromVersionTwo    = 2
 	wantTwoStreamedEvents   = 2
+	concurrentAppendRacers  = 10
 )
 
 // TestStore is a helper function for testing the behavior of an event store.
@@ -203,5 +205,78 @@ func TestStore(t *testing.T, s goeventsource.Store[uuid.UUID]) {
 		if len(evs) != 0 {
 			t.Fatalf("stremed events length was not matched: %d", len(evs))
 		}
+	})
+}
+
+// TestStoreConcurrentAppend verifies that concurrent Append calls racing for the same
+// expected stream version result in exactly one success and version conflicts for the rest.
+func TestStoreConcurrentAppend(t *testing.T, s goeventsource.Store[uuid.UUID]) {
+	t.Run("concurrent_append_same_expected_version", func(t *testing.T) {
+		ctx := context.Background()
+
+		streamID := uuid.New()
+		streamName := UserAggregateName
+
+		initial := NewUserWasRegisteredV1Event(func(ev goeventsource.Event) goeventsource.Event {
+			ev.StreamID = streamID
+			ev.StreamName = streamName
+			ev.Version = 1
+			return ev
+		})
+		if err := s.Append(ctx, initial); err != nil {
+			t.Fatalf("initial event was not appended: %s", err)
+		}
+
+		errCh := make(chan error, concurrentAppendRacers)
+		var wg sync.WaitGroup
+		wg.Add(concurrentAppendRacers)
+		for range concurrentAppendRacers {
+			go func() {
+				defer wg.Done()
+				ev := NewUserWasConfirmedV1Event(func(e goeventsource.Event) goeventsource.Event {
+					e.StreamID = streamID
+					e.StreamName = streamName
+					e.Version = 2
+					return e
+				})
+				errCh <- s.Append(ctx, ev)
+			}()
+		}
+		wg.Wait()
+		close(errCh)
+
+		var successes, conflicts int
+		for err := range errCh {
+			switch {
+			case err == nil:
+				successes++
+			case errors.Is(err, goeventsource.ErrStoreAppendVersionConflict):
+				conflicts++
+			default:
+				t.Fatalf("unexpected append error: %s", err)
+			}
+		}
+
+		if successes != 1 {
+			t.Fatalf("want exactly 1 successful append, got %d", successes)
+		}
+		if conflicts != concurrentAppendRacers-1 {
+			t.Fatalf("want %d version conflicts, got %d", concurrentAppendRacers-1, conflicts)
+		}
+
+		evs, err := s.Stream(ctx, streamID, goeventsource.StoreStreamNoFilter())
+		if err != nil {
+			t.Fatalf("events were not streamed: %s", err)
+		}
+		if len(evs) != 2 {
+			t.Fatalf("want 2 events in stream, got %d", len(evs))
+		}
+		goeventsourcetest.EventMatcher(t, evs[0], initial)
+		goeventsourcetest.IdempotentEventMatcher(t, evs[1], NewUserWasConfirmedV1Event(func(e goeventsource.Event) goeventsource.Event {
+			e.StreamID = streamID
+			e.StreamName = streamName
+			e.Version = 2
+			return e
+		}))
 	})
 }

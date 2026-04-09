@@ -52,9 +52,9 @@ func NewJSONRootEncodeDecoder[K ID, V Root[K]](factoryFunc FactoryFunc[K, V]) *J
 // Encode encodes a Root as JSON.
 func (j *JSONRootEncodeDecoder[K, V]) Encode(root V) ([]byte, error) {
 	snapshot := struct {
-		ID      string
-		Version uint
-		State   V
+		ID      string `json:"id"`
+		Version uint   `json:"version"`
+		State   V      `json:"state"`
 	}{
 		ID:      root.rootID().String(),
 		Version: uint(root.rootVersion()),
@@ -73,9 +73,9 @@ func (j *JSONRootEncodeDecoder[K, V]) Encode(root V) ([]byte, error) {
 // State is unmarshaled into the value pointed to by root (the same *V you would pass to Encode).
 func (j *JSONRootEncodeDecoder[K, V]) Decode(b []byte, root *V) error {
 	snapshot := struct {
-		ID      K
-		Version Version
-		State   json.RawMessage
+		ID      K               `json:"id"`
+		Version Version         `json:"version"`
+		State   json.RawMessage `json:"state"`
 	}{}
 
 	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&snapshot); err != nil {
@@ -122,7 +122,7 @@ func NewDomainEventEncodeDecoderWrapper(eventNameToEncDec map[DomainEventName]Do
 func (w *DomainEventEncodeDecoderWrapper) Encode(e Event) ([]byte, error) {
 	enc, ok := w.eventNameToEncDec[e.DomainEventName]
 	if !ok {
-		return nil, fmt.Errorf("%w: not existing", ErrDomainEventEncoder)
+		return nil, fmt.Errorf("%w: unknown event name %q", ErrDomainEventEncoder, e.DomainEventName)
 	}
 
 	return enc.Encode(e)
@@ -132,7 +132,7 @@ func (w *DomainEventEncodeDecoderWrapper) Encode(e Event) ([]byte, error) {
 func (w *DomainEventEncodeDecoderWrapper) Decode(b []byte, e *Event) error {
 	dec, ok := w.eventNameToEncDec[e.DomainEventName]
 	if !ok {
-		return fmt.Errorf("%w: not existing", ErrDomainEventDecoder)
+		return fmt.Errorf("%w: unknown event name %q", ErrDomainEventDecoder, e.DomainEventName)
 	}
 
 	return dec.Decode(b, e)

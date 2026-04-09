@@ -223,7 +223,7 @@ func IdempotentEventsMatcher(t testing.TB, got, want goeventsource.Events) {
 func IdempotentEventMatcher(t testing.TB, got, want goeventsource.Event) {
 	t.Helper()
 
-	if got.DomainEvent != want.DomainEvent {
+	if !reflect.DeepEqual(got.DomainEvent, want.DomainEvent) {
 		t.Errorf("event property DomainEvent was not matched")
 	}
 	if got.DomainEventName != want.DomainEventName {
