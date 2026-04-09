@@ -28,7 +28,7 @@ You may use a shorter import alias in app code if you prefer (for example `ges`)
 | Side projections | `Projector` | wired via repository options |
 | Serialize events & roots | `DomainEventEncodeDecoder`, `RootEncodeDecoder` | your domain + JSON helpers in `goeventsource` |
 
-**This repo does not ship a database driver.** For production or integration tests, add [`github.com/goeventsource/pgx`](../pgx/README.md) or [`github.com/goeventsource/inmemory`](../inmemory/README.md).
+**This repo does not ship a database driver.** For production or integration tests, add [`github.com/goeventsource/pgx`](https://github.com/goeventsource/pgx) or [`github.com/goeventsource/inmemory`](https://github.com/goeventsource/inmemory).
 
 ## Quick start: minimal aggregate
 
@@ -116,11 +116,3 @@ rootCodec := goeventsource.NewJSONRootEncodeDecoder(factory)
 ```bash
 go test ./...
 ```
-
-## Breaking change: package name
-
-Tagged releases that used `package source` (often imported as `source "github.com/goeventsource/goeventsource"`) must switch to **`package goeventsource`** and the **`goeventsource`** identifier (or your own import alias). Satellite modules follow the same rule: root packages are **`inmemory`**, **`pgx`**, etc., matching their module paths.
-
-## Local workspace
-
-If you are hacking inside [`new_org/`](../README.md), open that folder as the workspace root so `go.work` resolves unreleased versions.
